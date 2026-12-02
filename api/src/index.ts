@@ -15,6 +15,7 @@ import {
 import { attachRealtime } from "./realtimeTransport/index.js";
 import { config } from "@gram/core/dist/config/index.js";
 import { version } from "./util/version.js";
+import { startDocumentCleanup } from "@gram/core/dist/data/documents/cleanupHandler.js";
 
 const log = log4js.getLogger("api");
 
@@ -59,6 +60,10 @@ const listen = async () => {
     dal.notificationProviders,
     intervals
   );
+
+  // Purge expired removed documents on a schedule (unref'd timer, so it never
+  // holds the process open on shutdown).
+  startDocumentCleanup(dal.documentService);
 };
 
 listen();

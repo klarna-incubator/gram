@@ -540,7 +540,18 @@ export class ReviewDataService extends EventEmitter {
       RETURNING *;
     `;
 
-    const res = await this.pool.query(query, params);
+    // Status changes take the model row lock first, so they serialize with
+    // document mutations that evaluate approval state under the same lock.
+    const res =
+      fields.status !== undefined
+        ? await this.pool.runTransaction(async (client) => {
+            await client.query(
+              `SELECT id FROM models WHERE id = $1::uuid FOR UPDATE`,
+              [modelId]
+            );
+            return client.query(query, params);
+          })
+        : await this.pool.query(query, params);
 
     if (res.rowCount != null && res.rowCount > 0) {
       this.emit("updated-for", {

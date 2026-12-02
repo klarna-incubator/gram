@@ -15,5 +15,9 @@ export const getConfig =
       features: {
         resources: dal.resourceHandler.hasProviders(),
       },
+      // Only what the UI needs to validate uploads before sending them.
+      documents: {
+        maxFileSizeBytes: dal.documentService.config.maxFileSizeBytes,
+      },
     });
   };

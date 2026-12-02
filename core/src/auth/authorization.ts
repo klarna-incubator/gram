@@ -17,6 +17,7 @@ export enum Permission {
   Review = "review",
   ExportActionItems = "export_action_items",
   ManageLink = "manage_link",
+  ManageDocument = "manage_document",
 }
 
 export const AllPermissions = [
@@ -26,6 +27,7 @@ export const AllPermissions = [
   Permission.Review,
   Permission.ExportActionItems,
   Permission.ManageLink,
+  Permission.ManageDocument,
 ];
 
 export let authzProvider: AuthzProvider = new DummyAuthzProvider();

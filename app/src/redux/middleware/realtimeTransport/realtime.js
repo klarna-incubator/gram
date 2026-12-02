@@ -97,6 +97,7 @@ export function onConnected(dispatch) {
       "Flows",
       "Validation",
       "ResourceMatchings",
+      "Attachments",
     ])
   );
 }
@@ -160,6 +161,10 @@ function refetch(dispatch, event, modelId) {
           },
         ])
       );
+      break;
+
+    case "attachments":
+      dispatch(api.util.invalidateTags(["Attachments"]));
       break;
 
     case "flows":

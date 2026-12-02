@@ -41,6 +41,7 @@ export class DefaultAuthzProvider implements AuthzProvider {
         Permission.Review,
         Permission.ExportActionItems,
         Permission.ManageLink,
+        Permission.ManageDocument,
       ].forEach((p) => permissions.add(p));
     }
 
@@ -61,6 +62,7 @@ export class DefaultAuthzProvider implements AuthzProvider {
         Permission.Delete,
         Permission.ExportActionItems,
         Permission.ManageLink,
+        Permission.ManageDocument,
       ].forEach((p) => permissions.add(p));
     }
 
@@ -82,8 +84,11 @@ export class DefaultAuthzProvider implements AuthzProvider {
       );
 
       if (review?.status === ReviewStatus.Approved) {
+        const isAdmin = user.roles.some((r) => r === Role.Admin);
         systemPermissions = systemPermissions.filter(
-          (p) => p !== Permission.Write
+          (p) =>
+            p !== Permission.Write &&
+            (isAdmin || p !== Permission.ManageDocument)
         );
       }
       return systemPermissions;
@@ -107,13 +112,17 @@ export class DefaultAuthzProvider implements AuthzProvider {
         Permission.Review,
         Permission.Write,
         Permission.ManageLink,
+        Permission.ManageDocument,
       ].forEach((p) => permissions.add(p));
     }
 
     if (user.roles.find((r) => r === Role.User)) {
-      [Permission.Read, Permission.Write, Permission.ManageLink].forEach((p) =>
-        permissions.add(p)
-      );
+      [
+        Permission.Read,
+        Permission.Write,
+        Permission.ManageLink,
+        Permission.ManageDocument,
+      ].forEach((p) => permissions.add(p));
     }
 
     if (model.createdBy === user.sub) {
@@ -122,11 +131,16 @@ export class DefaultAuthzProvider implements AuthzProvider {
         Permission.Write,
         Permission.Delete,
         Permission.ManageLink,
+        Permission.ManageDocument,
       ].forEach((p) => permissions.add(p));
     }
 
     if (review?.status === ReviewStatus.Approved) {
       permissions.delete(Permission.Write);
+      // Only admins may insert or modify documents on an approved model.
+      if (!user.roles.some((r) => r === Role.Admin)) {
+        permissions.delete(Permission.ManageDocument);
+      }
     }
 
     return [...permissions];

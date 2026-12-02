@@ -26,6 +26,8 @@ import {
 } from "./postgres.js";
 import { ActionItemHandler } from "../action-items/ActionItemHandler.js";
 import { LinkDataService } from "./links/LinkDataService.js";
+import { DocumentDataService } from "./documents/DocumentDataService.js";
+import { config } from "../config/index.js";
 import { SearchHandler } from "../search/SearchHandler.js";
 import { FlowDataService } from "./flow/FlowDataService.js";
 
@@ -52,6 +54,7 @@ export class DataAccessLayer {
   reportService: ReportDataService;
   bannerService: BannerDataService;
   linkService: LinkDataService;
+  documentService: DocumentDataService;
   flowService: FlowDataService;
   resourceMatchingService: ResourceMatchingDataService;
   modelTransferService: ModelTransferService;
@@ -106,6 +109,7 @@ export class DataAccessLayer {
     this.reportService = new ReportDataService(this);
     this.bannerService = new BannerDataService(this);
     this.linkService = new LinkDataService(this);
+    this.documentService = new DocumentDataService(this, config.documents);
     this.flowService = new FlowDataService(this);
     this.resourceMatchingService = new ResourceMatchingDataService(this);
     this.modelTransferService = new ModelTransferService(this);

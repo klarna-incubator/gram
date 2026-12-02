@@ -35,6 +35,16 @@ export const defaultConfig: GramConfiguration = {
   origin: "http://localhost:4726",
   realtimeTransport: { type: "websocket" },
 
+  // Model documents (attachments). These mirror the built-in defaults; override
+  // per environment. Set cleanupEnabled to false to stop purging, e.g. for rollback.
+  documents: {
+    maxFileSizeBytes: 2 * 1024 * 1024,
+    retentionDays: 90,
+    cleanupIntervalMs: 24 * 60 * 60 * 1000,
+    cleanupBatchSize: 100,
+    cleanupEnabled: true,
+  },
+
   jwt: {
     ttl: 86400,
     secret: {

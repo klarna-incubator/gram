@@ -13,6 +13,7 @@ import templates from "./templates.js";
 import setShouldReviewActionItems from "./setShouldReviewActionItems.js";
 import exportJson from "./exportJson.js";
 import importJson from "./importJson.js";
+import { attachmentsRouter } from "../attachments/router.js";
 
 export function modelsRouter(dal: DataAccessLayer): express.Router {
   const router = express.Router({ mergeParams: true });
@@ -31,5 +32,6 @@ export function modelsRouter(dal: DataAccessLayer): express.Router {
   );
   router.get("/:id/export-json", exportJson(dal));
   router.post("/import-json", importJson(dal));
+  router.use("/:id/attachments", attachmentsRouter(dal));
   return router;
 }

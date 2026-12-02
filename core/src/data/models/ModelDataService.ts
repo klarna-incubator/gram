@@ -377,6 +377,9 @@ export class ModelDataService extends EventEmitter implements SearchProvider {
       const controlIds = controls.rows.map((c) => c.id);
       await client.query(queryMitigations, [threatIds, controlIds]);
 
+      // Soft-delete document attachments atomically with the model.
+      await this.dal.documentService.softDeleteForModel(client, id);
+
       const res = await client.query(query, [id]);
       return res;
     });

@@ -80,6 +80,13 @@ export function attachRoomNotifications(dal: DataAccessLayer) {
     server.tellClientsToRefetch("links", { objectType, objectId });
   });
 
+  dal.documentService.on("updated-for", ({ modelId }) => {
+    const server = roomRegistry.get(modelId);
+    log.debug(`attachments was updated for ${modelId}`);
+    if (!server) return;
+    server.tellClientsToRefetch("attachments", { modelId });
+  });
+
   dal.flowService.on("updated-for", ({ modelId, dataFlowId }) => {
     const server = roomRegistry.get(modelId);
     log.debug(`flows was updated for ${modelId} ${dataFlowId}`);

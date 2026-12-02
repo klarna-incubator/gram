@@ -531,4 +531,134 @@ describe("models.jsonTransfer", () => {
       });
     expect(importRes.status).toBe(200);
   });
+
+  describe("model documents (attachments)", () => {
+    async function uploadDoc(modelId: string, name: string, body: string) {
+      return request(app)
+        .post(`/api/v1/models/${modelId}/attachments`)
+        .set("Authorization", token)
+        .attach("file", Buffer.from(body, "utf-8"), name);
+    }
+
+    it("does not export attached documents", async () => {
+      const sourceModelId = await createSourceModel();
+      await uploadDoc(sourceModelId, "evidence.md", "# evidence");
+
+      const exportRes = await request(app)
+        .get(`/api/v1/models/${sourceModelId}/export-json`)
+        .set("Authorization", token);
+      expect(exportRes.status).toBe(200);
+      expect(exportRes.body.payload.attachments).toBeUndefined();
+      expect(JSON.stringify(exportRes.body)).not.toContain("evidence.md");
+    });
+
+    it("ignores a documents field in the import payload, without failing", async () => {
+      const sourceModelId = await createSourceModel();
+      const targetRes = await request(app)
+        .post("/api/v1/models")
+        .set("Authorization", token)
+        .send({ version: "Import target", systemId: sampleOwnedSystem.id });
+      const targetModelId = targetRes.body.model.id;
+
+      const exportRes = await request(app)
+        .get(`/api/v1/models/${sourceModelId}/export-json`)
+        .set("Authorization", token);
+
+      const importRes = await request(app)
+        .post("/api/v1/models/import-json")
+        .set("Authorization", token)
+        .send({
+          mode: "in-place",
+          targetModelId,
+          payload: {
+            ...exportRes.body.payload,
+            attachments: [
+              {
+                attachmentId: randomUUID(),
+                title: "evidence.md",
+                filename: "evidence.md",
+                content: "# smuggled content",
+                downloadPath: "/api/v1/models/other/attachments/x/content",
+              },
+            ],
+          },
+        });
+      expect(importRes.status).toBe(200);
+
+      const list = await request(app)
+        .get(`/api/v1/models/${targetModelId}/attachments`)
+        .set("Authorization", token);
+      expect(list.status).toBe(200);
+      expect(list.body.attachments).toEqual([]);
+    });
+
+    it("keeps documents already attached to the target model after an in-place import", async () => {
+      const sourceModelId = await createSourceModel();
+      const targetRes = await request(app)
+        .post("/api/v1/models")
+        .set("Authorization", token)
+        .send({ version: "Import target", systemId: sampleOwnedSystem.id });
+      const targetModelId = targetRes.body.model.id;
+      const uploaded = await uploadDoc(targetModelId, "keep.md", "# keep me");
+      expect(uploaded.status).toBe(201);
+
+      const exportRes = await request(app)
+        .get(`/api/v1/models/${sourceModelId}/export-json`)
+        .set("Authorization", token);
+      const importRes = await request(app)
+        .post("/api/v1/models/import-json")
+        .set("Authorization", token)
+        .send({
+          mode: "in-place",
+          targetModelId,
+          payload: exportRes.body.payload,
+        });
+      expect(importRes.status).toBe(200);
+
+      const list = await request(app)
+        .get(`/api/v1/models/${targetModelId}/attachments`)
+        .set("Authorization", token);
+      expect(list.body.attachments).toHaveLength(1);
+      const { attachmentId } = list.body.attachments[0];
+      const download = await request(app)
+        .get(
+          `/api/v1/models/${targetModelId}/attachments/${attachmentId}/content`
+        )
+        .set("Authorization", token);
+      expect(download.text).toBe("# keep me");
+    });
+
+    it("lets documents be attached after the import through the attachment API", async () => {
+      const sourceModelId = await createSourceModel();
+      const targetRes = await request(app)
+        .post("/api/v1/models")
+        .set("Authorization", token)
+        .send({ version: "Import target", systemId: sampleOwnedSystem.id });
+      const targetModelId = targetRes.body.model.id;
+      const exportRes = await request(app)
+        .get(`/api/v1/models/${sourceModelId}/export-json`)
+        .set("Authorization", token);
+      await request(app)
+        .post("/api/v1/models/import-json")
+        .set("Authorization", token)
+        .send({
+          mode: "in-place",
+          targetModelId,
+          payload: exportRes.body.payload,
+        });
+
+      const uploaded = await uploadDoc(
+        targetModelId,
+        "after.md",
+        "# after import"
+      );
+      expect(uploaded.status).toBe(201);
+      const list = await request(app)
+        .get(`/api/v1/models/${targetModelId}/attachments`)
+        .set("Authorization", token);
+      expect(list.body.attachments.map((a: any) => a.title)).toEqual([
+        "after.md",
+      ]);
+    });
+  });
 });
