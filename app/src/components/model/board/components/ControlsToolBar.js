@@ -26,6 +26,7 @@ import { useHasModelPermissions } from "../../../../hooks/useHasModelPermissions
 import { PERMISSIONS } from "../../constants";
 import { modalActions } from "../../../../redux/modalSlice";
 import { MODALS } from "../../../elements/modal/ModalManager";
+import { AttachmentsButton } from "../../panels/attachments/AttachmentsButton";
 
 export function ControlsToolBar({ zoomInCenter, onAddComponent }) {
   const dispatch = useDispatch();
@@ -88,6 +89,7 @@ export function ControlsToolBar({ zoomInCenter, onAddComponent }) {
           <ZoomOutIcon />
         </ToggleButton>
         <DownloadImageButton />
+        {!isFramed && <AttachmentsButton />}
         {!isFramed && (
           <ToggleButton
             value="export-model-json"

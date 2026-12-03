@@ -134,6 +134,23 @@ export interface NotificationConfiguration {
   };
 }
 
+/**
+ * Settings for model documents (attachments). All fields are required; the
+ * defaults live in config/default.ts. Values must be positive integers.
+ */
+export interface DocumentsConfiguration {
+  /** Maximum size of one uploaded document in bytes. */
+  maxFileSizeBytes: number;
+  /** Days a removed attachment stays recoverable before cleanup purges it. */
+  retentionDays: number;
+  /** How often (ms) the cleanup sweep runs. */
+  cleanupIntervalMs: number;
+  /** Max attachments (and then documents) purged per sweep batch. */
+  cleanupBatchSize: number;
+  /** Set to false to disable cleanup, e.g. for rollback. */
+  cleanupEnabled: boolean;
+}
+
 export interface GramConfiguration {
   appPort: number;
   controlPort: number;
@@ -183,6 +200,11 @@ export interface GramConfiguration {
   };
 
   notifications: NotificationConfiguration;
+
+  /**
+   * Settings for model documents (attachments).
+   */
+  documents: DocumentsConfiguration;
 
   /**
    * Optional contact details to the team or person managing this Gram installation.

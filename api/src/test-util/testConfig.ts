@@ -53,6 +53,14 @@ export const testConfig: GramConfiguration = {
 
   notifications: {},
 
+  documents: {
+    maxFileSizeBytes: 2 * 1024 * 1024,
+    retentionDays: 90,
+    cleanupIntervalMs: 24 * 60 * 60 * 1000,
+    cleanupBatchSize: 100,
+    cleanupEnabled: true,
+  },
+
   log: {
     layout: "json",
     level: "info",

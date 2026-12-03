@@ -23,6 +23,7 @@ export const api = createApi({
     "Threats",
     "User",
     "Links",
+    "Attachments",
     "Validation",
     "Resources",
     "ResourceMatchings",

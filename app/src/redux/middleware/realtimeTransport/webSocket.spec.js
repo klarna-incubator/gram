@@ -91,6 +91,23 @@ describe("webSocket middleware", () => {
       expect(dispatchedTypes(dispatch)).toEqual(["api/invalidateTags"]);
     });
 
+    it("invalidates the attachments tag, once, on an attachments refetch notification", () => {
+      const { middleware, realtimeActions, dispatch } = loadMiddleware();
+      middleware(realtimeActions.establishConnection(MODEL_ID));
+      dispatch.mockClear();
+
+      sockets[0].onmessage({
+        data: JSON.stringify({
+          type: "REFETCH_RESOURCE",
+          what: "attachments",
+          args: { modelId: MODEL_ID },
+        }),
+      });
+
+      expect(dispatched(dispatch)).toHaveLength(1);
+      expect(dispatched(dispatch)[0].payload).toEqual(["Attachments"]);
+    });
+
     it("sends local edits over the socket when connected with write access", () => {
       const { middleware, realtimeActions } = loadMiddleware();
       middleware(realtimeActions.establishConnection(MODEL_ID));

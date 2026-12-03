@@ -173,6 +173,23 @@ describe("sse middleware", () => {
       expect(dispatchedTypes(dispatch)).toEqual(["api/invalidateTags"]);
     });
 
+    it("invalidates the attachments tag, once, on an attachments refetch notification", async () => {
+      const { dispatch } = await connect();
+      dispatch.mockClear();
+
+      streams[0].push(
+        `data: ${JSON.stringify({
+          type: "REFETCH_RESOURCE",
+          what: "attachments",
+          args: { modelId: MODEL_ID },
+        })}\n\n`
+      );
+      await flush();
+
+      expect(dispatch).toHaveBeenCalledTimes(1);
+      expect(dispatch.mock.calls[0][0].payload).toEqual(["Attachments"]);
+    });
+
     it("posts local edits to the connection's endpoint", async () => {
       const { middleware } = await connect();
 
