@@ -40,9 +40,10 @@ export class ModelTransferService extends EventEmitter {
       this.dal.mitigationService.list(modelId),
     ]);
 
-    const [review, resourceMatchings] = await Promise.all([
+    const [review, resourceMatchings, attachments] = await Promise.all([
       this.dal.reviewService.getByModelId(modelId),
       this.dal.resourceMatchingService.list(modelId),
+      this.dal.documentService.list(modelId),
     ]);
 
     const links = [
@@ -203,6 +204,19 @@ export class ModelTransferService extends EventEmitter {
         label: link.label,
         url: link.url,
         icon: link.icon,
+      })),
+      attachments: attachments.map((attachment) => ({
+        attachmentId: attachment.attachmentId,
+        documentId: attachment.documentId,
+        title: attachment.title,
+        filename: attachment.filename,
+        contentType: attachment.contentType,
+        sizeBytes: attachment.sizeBytes,
+        sha256: attachment.sha256,
+        createdBy: attachment.createdBy,
+        createdAt: attachment.createdAt.toISOString(),
+        updatedBy: attachment.updatedBy,
+        updatedAt: attachment.updatedAt.toISOString(),
       })),
       flows: flowGroups.flat().map((flow) => ({
         dataFlowId: flow.dataFlowId,
