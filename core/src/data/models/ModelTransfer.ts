@@ -87,6 +87,24 @@ export interface ModelExportLink {
   icon: string;
 }
 
+/**
+ * Metadata of a document attached to the model. Never includes the document
+ * bytes; ignored on import.
+ */
+export interface ModelExportAttachment {
+  attachmentId: string;
+  documentId: string;
+  title: string;
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+  sha256: string;
+  createdBy: string;
+  createdAt: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+
 export interface ModelExportFlow {
   dataFlowId: string;
   originComponentId: string;
@@ -124,6 +142,8 @@ export interface ModelExportPayload {
     controls: ModelExportSuggestedControl[];
   };
   links: ModelExportLink[];
+  // Always set on export; absent in import payloads, which ignore it.
+  attachments?: ModelExportAttachment[];
   flows: ModelExportFlow[];
   resourceMatchings: ModelExportResourceMatching[];
   review: ModelExportReview | null;

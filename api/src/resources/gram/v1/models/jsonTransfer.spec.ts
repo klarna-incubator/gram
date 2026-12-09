@@ -540,7 +540,7 @@ describe("models.jsonTransfer", () => {
         .attach("file", Buffer.from(body, "utf-8"), name);
     }
 
-    it("does not export attached documents", async () => {
+    it("exports attached document metadata, never content", async () => {
       const sourceModelId = await createSourceModel();
       await uploadDoc(sourceModelId, "evidence.md", "# evidence");
 
@@ -548,8 +548,21 @@ describe("models.jsonTransfer", () => {
         .get(`/api/v1/models/${sourceModelId}/export-json`)
         .set("Authorization", token);
       expect(exportRes.status).toBe(200);
-      expect(exportRes.body.payload.attachments).toBeUndefined();
-      expect(JSON.stringify(exportRes.body)).not.toContain("evidence.md");
+      expect(exportRes.body.payload.attachments).toHaveLength(1);
+      expect(exportRes.body.payload.attachments[0].filename).toBe(
+        "evidence.md"
+      );
+      expect(JSON.stringify(exportRes.body)).not.toContain("# evidence");
+    });
+
+    it("exports an empty attachments array when there are none", async () => {
+      const sourceModelId = await createSourceModel();
+
+      const exportRes = await request(app)
+        .get(`/api/v1/models/${sourceModelId}/export-json`)
+        .set("Authorization", token);
+      expect(exportRes.status).toBe(200);
+      expect(exportRes.body.payload.attachments).toEqual([]);
     });
 
     it("ignores a documents field in the import payload, without failing", async () => {
