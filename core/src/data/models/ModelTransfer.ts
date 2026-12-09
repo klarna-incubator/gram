@@ -25,6 +25,11 @@ export interface ModelExportModel {
   version: string;
   isTemplate?: boolean;
   shouldReviewActionItems?: boolean | null;
+  createdBy?: string;
+  createdAt?: number;
+  updatedAt?: number;
+  reviewStatus?: ReviewStatus | null;
+  reviewApprovedAt?: string | null;
 }
 
 export interface ModelExportThreat {

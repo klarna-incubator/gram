@@ -153,6 +153,13 @@ export class ModelTransferService extends EventEmitter {
         version: model.version,
         isTemplate: model.isTemplate,
         shouldReviewActionItems: model.shouldReviewActionItems,
+        createdBy: model.createdBy,
+        createdAt: model.createdAt,
+        updatedAt: model.updatedAt,
+        reviewStatus: review?.status ?? null,
+        reviewApprovedAt: review?.approvedAt
+          ? new Date(review.approvedAt).toISOString()
+          : null,
       },
       modelData: {
         ...model.data,
