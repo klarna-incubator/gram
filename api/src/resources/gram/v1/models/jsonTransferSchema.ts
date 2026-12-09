@@ -74,6 +74,11 @@ export const ModelJsonTransferPayloadSchema = z.object({
     version: z.string().min(1),
     isTemplate: z.boolean().optional(),
     shouldReviewActionItems: z.boolean().nullable().optional(),
+    createdBy: z.string().optional(),
+    createdAt: z.number().optional(),
+    updatedAt: z.number().optional(),
+    reviewStatus: z.nativeEnum(ReviewStatus).nullable().optional(),
+    reviewApprovedAt: z.string().nullable().optional(),
   }),
   modelData: z.object({
     components: z.array(ComponentSchema),
