@@ -18,6 +18,17 @@ export default (dal: DataAccessLayer) =>
       return;
     }
 
+    if (systemId) {
+      const system = await dal.systemProvider.getSystem(
+        { currentRequest: req },
+        systemId
+      );
+      if (system === null) {
+        res.sendStatus(400);
+        return;
+      }
+    }
+
     const model = new Model(systemId, version, req.user.sub);
     await req.authz?.hasPermissionsForModel(model, Permission.Write);
 

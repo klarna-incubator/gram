@@ -46,6 +46,14 @@ describe("models.create", () => {
     expect(res.status).toBe(403);
   });
 
+  it("should return 400 if the system does not exist", async () => {
+    const res = await request(app)
+      .post("/api/v1/models")
+      .set("Authorization", adminToken)
+      .send({ version: "Some Model", systemId: "non-existent-system-id" });
+    expect(res.status).toBe(400);
+  });
+
   it("should return 200 on admin request", async () => {
     const res = await request(app)
       .post("/api/v1/models")
