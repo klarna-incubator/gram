@@ -1,7 +1,10 @@
 import { Box, Button, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useGetAuthParamsQuery } from "../../api/gram/auth";
+import {
+  useGetAuthParamsQuery,
+  useStartLoginMutation,
+} from "../../api/gram/auth";
 import Loading from "../loading";
 import "./Login.css";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
@@ -16,6 +19,20 @@ export function Login() {
   } = useGetAuthParamsQuery();
 
   const [form, setForm] = useState(null);
+
+  const [startLogin, { isError: isStartError }] = useStartLoginMutation();
+
+  // Providers without a redirectUrl create it on click.
+  const onLogin = async ({ provider, form }) => {
+    if (form.type !== "redirect" || form.redirectUrl) {
+      setForm(form.type);
+      return;
+    }
+    const { data } = await startLogin(provider);
+    if (data) {
+      window.location.assign(data.redirectUrl);
+    }
+  };
 
   const [searchParams] = useSearchParams();
 
@@ -34,13 +51,19 @@ export function Login() {
           <WarningAmberIcon /> No authentication methods configured.
         </Typography>
       )}
+      {isStartError && (
+        <h3>
+          Could not start the login for this provider. Try again later or
+          contact your administrator.
+        </h3>
+      )}
       {form === null &&
         authParams
           ?.filter((p) => p.form)
           ?.map((provider) => (
             <Box key={`login-${provider.provider}`}>
               <Button
-                onClick={() => setForm(provider.form?.type)}
+                onClick={() => onLogin(provider)}
                 href={provider.form?.redirectUrl}
                 startIcon={
                   provider.icon && (

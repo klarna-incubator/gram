@@ -62,6 +62,14 @@ export interface IdentityProvider extends Provider {
   params(ctx: RequestContext): Promise<IdentityProviderParams>;
 
   /**
+   * Optional: begin a login when the user picks this provider, and return the
+   * URL to send the browser to, or null if it cannot be started. Use it instead
+   * of `form.redirectUrl` when building the URL is costly (e.g. a remote call),
+   * since params() runs on every load of the login page.
+   */
+  startLogin?(ctx: RequestContext): Promise<string | null>;
+
+  /**
    * Method to handle the form submission (if there is one)
    * @param headers
    */

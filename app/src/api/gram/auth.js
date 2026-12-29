@@ -7,6 +7,15 @@ const authApi = api.injectEndpoints({
       query: () => `/auth/params`,
       transformResponse: (response) => response,
     }),
+    startLogin: build.mutation({
+      query: (provider) => ({
+        url: `/auth/start`,
+        method: "POST",
+        params: {
+          provider,
+        },
+      }),
+    }),
     getGramToken: build.mutation({
       query: ({ provider, params }) => ({
         url: `/auth/token`,
@@ -48,5 +57,6 @@ export const {
   useGetAuthParamsQuery,
   useGetUserQuery,
   useGetGramTokenMutation,
+  useStartLoginMutation,
   useLogoutMutation,
 } = authApi;
