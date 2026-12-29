@@ -10,7 +10,7 @@ import { InvalidInputError } from "@gram/core/dist/util/errors.js";
 import log4js from "log4js";
 import { Client, Issuer, custom, generators } from "openid-client";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { aes256gcm, encryptWithPublicKeyString } from "./util.js";
+import { aes256gcm } from "@gram/core/dist/util/aes256gcm.js";
 
 const log = log4js.getLogger("OIDCIdentityProvider");
 
