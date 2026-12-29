@@ -67,11 +67,12 @@ async function tryIdentityProvidersToken(
         currentRequest: req,
       });
       if (result?.status === "ok") {
-        return await resolveUserToken(
+        const user = await resolveUserToken(
           dal,
           { currentRequest: req },
           result.identity.sub
         );
+        return user && { ...user, provider: provider.key };
       }
     } catch (error: any) {
       log.warn("Bearer token validation error", {

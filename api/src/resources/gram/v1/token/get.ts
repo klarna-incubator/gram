@@ -85,6 +85,7 @@ export const getAuthToken =
         sub: identity.identity.sub,
         roles,
         teams,
+        provider,
       };
       const jwtToken = await jwt.generateToken({ ...token });
       res.json({ status: "ok", token: jwtToken });
