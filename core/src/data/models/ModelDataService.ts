@@ -14,6 +14,7 @@ import {
   SearchType,
 } from "../../search/SearchHandler.js";
 import { DataAccessLayer } from "../dal.js";
+import { buildModelNotificationVariables } from "../notifications/notificationVariables.js";
 import { GramConnectionPool } from "../postgres.js";
 import Model, { ModelData } from "./Model.js";
 
@@ -229,9 +230,30 @@ export class ModelDataService extends EventEmitter implements SearchProvider {
       model.shouldReviewActionItems,
     ]);
 
-    this.emit("updated-for", { modelId: res.rows[0].id });
+    const modelId = res.rows[0].id;
 
-    return res.rows[0].id;
+    this.emit("updated-for", { modelId });
+
+    await this.queueModelCreatedNotification(modelId);
+
+    return modelId;
+  }
+
+  private async queueModelCreatedNotification(modelId: string) {
+    if (this.dal.notificationProviders.size === 0) {
+      return;
+    }
+
+    const model = await this.getById(modelId);
+    if (!model) {
+      return;
+    }
+
+    const variables = await buildModelNotificationVariables(this.dal, model);
+    await this.dal.notificationService.queue({
+      templateKey: "model-created",
+      variables,
+    });
   }
 
   async copy(srcModelId: string, targetModel: Model) {

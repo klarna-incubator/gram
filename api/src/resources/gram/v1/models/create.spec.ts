@@ -1,5 +1,6 @@
 import { DataAccessLayer } from "@gram/core/dist/data/dal.js";
 import Model, { Component } from "@gram/core/dist/data/models/Model.js";
+import { FakeNotificationProvider } from "@gram/core/dist/test-util/FakeNotificationProvider.js";
 import { _deleteAllTheThings } from "@gram/core/dist/data/utils.js";
 import request from "supertest";
 import { createTestApp } from "../../../../test-util/app.js";
@@ -68,6 +69,37 @@ describe("models.create", () => {
       .set("Authorization", token)
       .send({ version: "Some Model", systemId: sampleOwnedSystem.id });
     expect(res.status).toBe(200);
+  });
+
+  it("should queue a model-created notification", async () => {
+    dal.notificationProviders.set("fake", new FakeNotificationProvider());
+    try {
+      const res = await request(app)
+        .post("/api/v1/models")
+        .set("Authorization", token)
+        .send({ version: "Some Model", systemId: sampleOwnedSystem.id });
+      expect(res.status).toBe(200);
+      const modelId = res.body.model.id;
+
+      const notifications = await dal.notificationService.listNotifications({
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(notifications).toHaveLength(1);
+      expect(notifications[0].templateKey).toBe("model-created");
+      expect(notifications[0].type).toBe("fake");
+      expect(notifications[0].variables).toMatchObject({
+        owner: { name: "team", email: "aa" },
+        model: {
+          modelId,
+          name: "Mocked System - Some Model",
+          link: `http://localhost:4726/model/${modelId}`,
+        },
+      });
+    } finally {
+      dal.notificationProviders.delete("fake");
+    }
   });
 
   it("should return 200 on every request and import model/threats/controls", async () => {

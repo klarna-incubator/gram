@@ -1,13 +1,18 @@
+import { jest } from "@jest/globals";
 import { randomUUID } from "crypto";
 import pg from "pg";
 import Control from "../controls/Control.js";
 import { DataAccessLayer } from "../dal.js";
 import Mitigation from "../mitigations/Mitigation.js";
 import { createPostgresPool } from "../postgres.js";
+import { systemProvider } from "../systems/systems.js";
 import Threat from "../threats/Threat.js";
 import { _deleteAllTheThings } from "../utils.js";
 import Model from "./Model.js";
 import { ModelDataService, ModelFilter } from "./ModelDataService.js";
+import { FakeNotificationProvider } from "../../test-util/FakeNotificationProvider.js";
+import { sampleOwnedSystem } from "../../test-util/sampleOwnedSystem.js";
+import { sampleTeam } from "../../test-util/sampleTeam.js";
 import {
   genSuggestedControl,
   genSuggestedThreat,
@@ -606,6 +611,82 @@ describe("ModelDataService implementation", () => {
       const modelCopy = new Model(randomUUID(), "nr2", "erik");
       const modelCopyId = await data.copy(randomUUID(), modelCopy);
       expect(modelCopyId).toBeFalsy();
+    });
+  });
+
+  describe("model created notification", () => {
+    afterEach(() => {
+      dal.notificationProviders.clear();
+      jest.restoreAllMocks();
+    });
+
+    it("queues a model-created notification when a provider is registered", async () => {
+      jest
+        .spyOn(systemProvider, "getSystem")
+        .mockResolvedValue(sampleOwnedSystem);
+      jest.spyOn(dal.teamHandler, "getTeam").mockResolvedValue(sampleTeam);
+      dal.notificationProviders.set("fake", new FakeNotificationProvider());
+
+      const model = new Model(sampleOwnedSystem.id, "some-version", "root");
+      model.data = { components: [], dataFlows: [] };
+      const modelId = await data.create(model);
+
+      const notifications = await dal.notificationService.listNotifications({
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(notifications).toHaveLength(1);
+      expect(notifications[0].templateKey).toBe("model-created");
+      expect(notifications[0].type).toBe("fake");
+      expect(notifications[0].variables).toMatchObject({
+        owner: { name: sampleTeam.name, email: sampleTeam.email },
+        model: {
+          modelId,
+          name: `${sampleOwnedSystem.displayName} - ${model.version}`,
+          link: `http://localhost:4726/model/${modelId}`,
+        },
+        missingTeamEmail: null,
+      });
+      expect(notifications[0].variables.system.id).toBe(sampleOwnedSystem.id);
+    });
+
+    it("queues a notification for the copied model as well", async () => {
+      jest
+        .spyOn(systemProvider, "getSystem")
+        .mockResolvedValue(sampleOwnedSystem);
+      jest.spyOn(dal.teamHandler, "getTeam").mockResolvedValue(sampleTeam);
+      dal.notificationProviders.set("fake", new FakeNotificationProvider());
+
+      const source = new Model(sampleOwnedSystem.id, "source", "root");
+      source.data = { components: [], dataFlows: [] };
+      const sourceId = await data.create(source);
+
+      const copy = new Model(sampleOwnedSystem.id, "copy", "root");
+      const copyId = await data.copy(sourceId, copy);
+
+      const notifications = await dal.notificationService.listNotifications({
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(notifications).toHaveLength(2);
+      expect(
+        notifications.map((n) => n.variables.model.modelId).sort()
+      ).toEqual([sourceId, copyId].sort());
+    });
+
+    it("does not queue a notification when no provider is registered", async () => {
+      const model = new Model(null, "standalone", "root");
+      model.data = { components: [], dataFlows: [] };
+      await data.create(model);
+
+      const notifications = await dal.notificationService.listNotifications({
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(notifications).toHaveLength(0);
     });
   });
 });
