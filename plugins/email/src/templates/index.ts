@@ -1,4 +1,5 @@
 import { EmailProviderTemplates } from "../EmailNotificationProvider.js";
+import { renderModelCreatedTemplate } from "./ModelCreated.js";
 import { renderReviewApprovedTemplate } from "./ReviewApproved.js";
 import { renderReviewCanceledTemplate } from "./ReviewCanceled.js";
 import { renderReviewDeclinedTemplate } from "./ReviewDeclined.js";
@@ -15,6 +16,7 @@ import { renderReviewReviewerChangedTemplate } from "./ReviewerChanged.js";
  * EmailProviderTemplates map with defineEmailTemplate instead.
  */
 export const emailProviderTemplates: EmailProviderTemplates = {
+  "model-created": renderModelCreatedTemplate,
   "review-approved": renderReviewApprovedTemplate,
   "review-canceled": renderReviewCanceledTemplate,
   "review-declined": renderReviewDeclinedTemplate,
